@@ -172,14 +172,14 @@ export default function EventsPage() {
             {visible.map((evt, idx) => {
               const reserved = rsvps.includes(evt.id);
               return (
-                <article key={evt.id} className="luxury-card flex h-full flex-col justify-between overflow-hidden rounded-2xl p-7">
+                <article key={evt.id} className="luxury-card group flex h-full flex-col justify-between overflow-hidden rounded-2xl p-7">
                   <div>
                     {evt.photo && (
                       <div className="mb-5 aspect-[16/9] overflow-hidden rounded-xl border border-white/10">
                         <img
                           src={evt.photo}
                           alt={evt.title}
-                          className="h-full w-full object-cover object-top"
+                          className="h-full w-full object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05]"
                         />
                       </div>
                     )}

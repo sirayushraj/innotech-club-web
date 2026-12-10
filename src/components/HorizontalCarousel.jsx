@@ -168,7 +168,7 @@ export default function HorizontalCarousel() {
               type="button"
               onClick={() => scrollByCards(-1)}
               aria-label="Scroll divisions left"
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-ink transition-colors hover:border-[var(--accent)]"
+              className="liquid-glass flex h-11 w-11 items-center justify-center rounded-[11px] text-ink transition-colors hover:border-white/30"
             >
               <ArrowLeft aria-hidden="true" className="h-4 w-4" />
             </button>
@@ -176,7 +176,7 @@ export default function HorizontalCarousel() {
               type="button"
               onClick={() => scrollByCards(1)}
               aria-label="Scroll divisions right"
-              className="flex h-11 w-11 items-center justify-center rounded-full border border-white/15 text-ink transition-colors hover:border-[var(--accent)]"
+              className="liquid-glass flex h-11 w-11 items-center justify-center rounded-[11px] text-ink transition-colors hover:border-white/30"
             >
               <ArrowRight aria-hidden="true" className="h-4 w-4" />
             </button>

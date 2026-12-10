@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Box, ChevronDown, Pause, Play, RotateCcw } from 'lucide-react';
+import { Box, ChevronDown, Pause, Play, RotateCcw, Sliders } from 'lucide-react';
 import EmberButton from '../components/EmberButton';
 import ScrollRail from '../components/ScrollRail';
 import HorizontalCarousel from '../components/HorizontalCarousel';
@@ -37,6 +37,17 @@ const STORY_BEATS = [
   },
 ];
 
+const MARQUEE_ITEMS = [
+  'Web Development',
+  'AI / ML',
+  'Design',
+  'Competitive Programming',
+  'AVYAKT 5.0',
+  'UI Pirates',
+  'CSE Department',
+  'GIET University',
+];
+
 const FAQS = [
   {
     q: 'Who can join INNOTECH Club?',
@@ -72,7 +83,7 @@ function CohortPassCard({ preset }) {
               aria-pressed={tier === t}
               className={`min-h-[32px] rounded-[8px] px-3 py-1 text-[11px] capitalize transition-colors ${
                 tier === t
-                  ? 'border border-white/20 bg-white/10 text-ink'
+                  ? 'border border-white/25 bg-white/12 text-ink'
                   : 'border border-white/10 text-mute hover:text-ink'
               }`}
             >
@@ -93,7 +104,7 @@ function CohortPassCard({ preset }) {
               : '60-minute AI-augmented design & prototype sprint · CSE Department'}
           </p>
         </div>
-        <span className="shrink-0 rounded-[8px] border border-white/15 bg-white/[0.04] px-3 py-1 font-mono text-xs accent-text">
+        <span className="shrink-0 rounded-[8px] border border-white/15 bg-white/[0.06] px-3 py-1 font-mono text-xs accent-text">
           Open
         </span>
       </div>
@@ -123,6 +134,8 @@ export default function HomePage() {
     preset,
     explodeOverride,
     setExplodeOverride,
+    shaderEnergy,
+    setShaderEnergy,
     wireframeMode,
     setWireframeMode,
     stagePaused,
@@ -131,11 +144,14 @@ export default function HomePage() {
   const [openFaq, setOpenFaq] = useState(0);
   const [scrub, setScrub] = useState(0);
   const [heroFade, setHeroFade] = useState(1);
+  const [scrollY, setScrollY] = useState(0);
 
   useEffect(() => {
     const onScroll = () => {
+      const y = window.scrollY;
       const vh = window.innerHeight || 900;
-      setHeroFade(Math.max(0, 1 - window.scrollY / (vh * 0.95)));
+      setScrollY(y);
+      setHeroFade(Math.max(0, 1 - y / (vh * 0.95)));
 
       const el = document.getElementById('telemetry');
       if (!el) return;
@@ -166,29 +182,36 @@ export default function HomePage() {
     <div className="relative">
       <ScrollRail />
 
-      {/* 1. HERO SECTION */}
+      {/* 1. HERO SECTION WITH PARALLAX WORDMARK */}
       <section
         id="hero"
         className="relative flex min-h-screen flex-col justify-end px-[var(--gut)] pb-12 pt-28"
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none fixed inset-x-0 top-1/2 z-0 -translate-y-1/2 text-center"
+          className="pointer-events-none fixed inset-x-0 top-1/2 z-0 text-center"
           style={{
             opacity: heroFade,
-            transform: `translate3d(0, calc(-50% - ${(1 - heroFade) * 24}px), 0)`,
+            transform: `translate3d(0, calc(-50% - ${Math.min(scrollY * 0.08, 70)}px), 0) scale(${
+              1 + (1 - heroFade) * 0.03
+            })`,
           }}
         >
           <div className="hero-wordmark">INNOTECH</div>
         </div>
 
-        <div className="relative z-20 mx-auto flex w-full max-w-7xl flex-col items-start justify-between gap-8 md:flex-row md:items-end">
+        <div
+          className="relative z-20 mx-auto flex w-full max-w-7xl flex-col items-start justify-between gap-8 md:flex-row md:items-end"
+          style={{
+            transform: `translate3d(0, ${Math.min(scrollY * 0.04, 28)}px, 0)`,
+          }}
+        >
           <div>
             <p className="hero-enter mb-3 font-mono text-xs text-mute">
               {CLUB_META.fest} · {CLUB_META.department} · {CLUB_META.campus}
             </p>
-            <h1 className="hero-enter-delay-1 font-serif text-4xl leading-[1.04] text-ink sm:text-6xl">
-              {CLUB_META.tagline}
+            <h1 className="hero-enter-delay-1 font-serif text-4xl leading-[1.03] text-ink sm:text-6xl">
+              Pioneering tomorrow’s <span className="accent-text">tech today</span>
             </h1>
           </div>
 
@@ -198,7 +221,7 @@ export default function HomePage() {
               onClick={() => setStagePaused((p) => !p)}
               aria-pressed={stagePaused}
               aria-label={stagePaused ? 'Resume 3D ambient motion' : 'Pause 3D ambient motion'}
-              className="glass-pill inline-flex min-h-[46px] items-center gap-2 rounded-[10px] px-4 text-xs text-mute transition-colors hover:border-white/20 hover:text-ink"
+              className="liquid-glass inline-flex min-h-[46px] items-center gap-2 rounded-[11px] px-4 text-xs text-mute transition-colors hover:border-white/25 hover:text-ink"
             >
               {stagePaused ? (
                 <>
@@ -215,50 +238,74 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 2. SCROLL-CHOREOGRAPHED EXPLODED ANATOMY */}
+      {/* STUDIO CAPABILITY MARQUEE */}
+      <div className="relative z-20 border-y border-white/[0.07] bg-[#0a0b0e]/80 py-3.5 backdrop-blur-md">
+        <div className="marquee-wrap mx-auto max-w-7xl overflow-hidden">
+          <div className="marquee-track items-center gap-8 font-mono text-xs text-mute">
+            {[...MARQUEE_ITEMS, ...MARQUEE_ITEMS].map((label, idx) => (
+              <span key={`${label}-${idx}`} className="inline-flex items-center gap-8 whitespace-nowrap">
+                <span className="transition-colors hover:text-ink">{label}</span>
+                <span aria-hidden="true" className="h-1 w-1 rounded-full bg-white/25" />
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* 2. SCROLL-CHOREOGRAPHED EXPLODED ANATOMY WITH PARALLAX DEPTH */}
       <section id="story" className="relative z-20 px-[var(--gut)]">
         <div className="mx-auto max-w-7xl">
-          {STORY_BEATS.map((beat) => (
-            <div key={beat.headline} className="flex min-h-[84vh] items-center">
-              <div className="max-w-md rounded-2xl border border-white/[0.09] bg-[#0c0d10]/88 p-6 backdrop-blur-md sm:p-7">
-                <p className="font-mono text-xs accent-text">{beat.step}</p>
-                <h2 className="display-headline mt-2.5 text-4xl text-ink sm:text-6xl">
-                  {beat.headline}
-                </h2>
-                <p className="mt-4 text-sm leading-relaxed text-mute">{beat.body}</p>
-                {beat.meta && (
-                  <div className="mt-5 space-y-1 border-t border-white/10 pt-4 font-mono text-xs text-faint">
-                    {beat.meta.map((line) => (
-                      <p key={line}>{line}</p>
-                    ))}
-                  </div>
-                )}
-                {beat.cta && (
-                  <div className="mt-6">
-                    <EmberButton to="/join" small>
-                      Apply for membership
-                    </EmberButton>
-                  </div>
-                )}
+          {STORY_BEATS.map((beat, idx) => {
+            const parallaxShift = ((scrollY * 0.025) % 24) * (idx % 2 === 0 ? -1 : 1);
+            return (
+              <div key={beat.headline} className="flex min-h-[84vh] items-center">
+                <div
+                  className="liquid-glass luxury-card max-w-md rounded-2xl p-6 sm:p-7"
+                  style={{
+                    transform: `translate3d(0, ${parallaxShift.toFixed(1)}px, 0)`,
+                  }}
+                >
+                  <p className="font-mono text-xs accent-text">{beat.step}</p>
+                  <h2 className="display-headline mt-2.5 text-4xl sm:text-6xl">
+                    {beat.headline}
+                  </h2>
+                  <p className="mt-4 text-sm leading-relaxed text-mute">{beat.body}</p>
+                  {beat.meta && (
+                    <div className="mt-5 space-y-1 border-t border-white/10 pt-4 font-mono text-xs text-faint">
+                      {beat.meta.map((line) => (
+                        <p key={line}>{line}</p>
+                      ))}
+                    </div>
+                  )}
+                  {beat.cta && (
+                    <div className="mt-6">
+                      <EmberButton to="/join" small>
+                        Apply for membership
+                      </EmberButton>
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
 
-      {/* 3. INTERACTIVE MATERIAL & EXPLODE STUDIO */}
+      {/* 3. LIQUID GLASS MATERIAL & GLSL SHADER STUDIO */}
       <section id="glow" className="relative z-20 flex min-h-[90vh] items-center px-[var(--gut)]">
         <div className="mx-auto flex w-full max-w-7xl justify-end">
-          <div className="max-w-md rounded-2xl border border-white/[0.09] bg-[#0c0d10]/88 p-7 backdrop-blur-xl">
+          <div className="liquid-glass luxury-card max-w-md rounded-2xl p-7">
             <div className="flex items-center justify-between gap-2">
-              <span className="font-mono text-xs accent-text">Live material studio</span>
+              <span className="inline-flex items-center gap-1.5 font-mono text-xs accent-text">
+                <Sliders aria-hidden="true" className="h-3.5 w-3.5" /> Live shader studio
+              </span>
               <button
                 type="button"
                 onClick={() => setWireframeMode((w) => !w)}
                 aria-pressed={wireframeMode}
-                className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-[8px] border px-3 font-mono text-[11px] transition-colors ${
+                className={`inline-flex min-h-[34px] items-center gap-1.5 rounded-[9px] border px-3 font-mono text-[11px] transition-colors ${
                   wireframeMode
-                    ? 'border-white/30 bg-white/12 text-ink'
+                    ? 'border-white/30 bg-white/15 text-ink'
                     : 'border-white/12 text-mute hover:text-ink'
                 }`}
               >
@@ -266,12 +313,12 @@ export default function HomePage() {
               </button>
             </div>
 
-            <h2 className="display-headline mt-3 text-5xl text-ink sm:text-7xl">
+            <h2 className="display-headline mt-3 text-5xl sm:text-7xl">
               PICK THE FINISH
             </h2>
             <p className="mt-4 text-sm leading-relaxed text-mute">
-              Rim lights, shader horizon, and studio accents shift together in real time. Tune
-              finish and assembly dispersion below.
+              Rim lights, domain-warped liquid shaders, and studio accents shift together in real
+              time. Tune finish, assembly dispersion, and shader fluidity below.
             </p>
             <div className="mt-6 flex flex-wrap gap-2">
               {Object.values(FINISH_PRESETS).map((p) => (
@@ -282,8 +329,8 @@ export default function HomePage() {
                   aria-pressed={finish === p.id}
                   className={`inline-flex min-h-[44px] items-center gap-2 rounded-[10px] border px-3.5 py-2 text-xs font-medium transition-colors ${
                     finish === p.id
-                      ? 'border-white/30 bg-white/12 text-ink'
-                      : 'border-white/10 bg-[#0a0a0b] text-mute hover:border-white/20 hover:text-ink'
+                      ? 'border-white/30 bg-white/14 text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]'
+                      : 'border-white/10 bg-black/40 text-mute hover:border-white/20 hover:text-ink'
                   }`}
                 >
                   <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: p.swatch }} />
@@ -292,36 +339,54 @@ export default function HomePage() {
               ))}
             </div>
 
-            <div className="mt-6 border-t border-white/10 pt-5">
-              <div className="flex items-center justify-between font-mono text-xs text-mute">
-                <label htmlFor="explode-slider">Assembly explode</label>
-                <div className="flex items-center gap-2">
-                  <span className="tabular-nums accent-text">
-                    {typeof explodeOverride === 'number'
-                      ? `${Math.round(explodeOverride * 100)}% manual`
-                      : 'Scroll sync'}
-                  </span>
-                  {typeof explodeOverride === 'number' && (
-                    <button
-                      type="button"
-                      onClick={() => setExplodeOverride(null)}
-                      aria-label="Reset explode slider to scroll synchronization"
-                      className="inline-flex min-h-[30px] items-center gap-1 rounded-[8px] border border-white/15 px-2.5 text-[11px] text-ink hover:border-white/30"
-                    >
-                      <RotateCcw aria-hidden="true" className="h-3 w-3" /> Auto
-                    </button>
-                  )}
+            <div className="mt-6 space-y-4 border-t border-white/10 pt-5">
+              <div>
+                <div className="flex items-center justify-between font-mono text-xs text-mute">
+                  <label htmlFor="explode-slider">Assembly explode</label>
+                  <div className="flex items-center gap-2">
+                    <span className="tabular-nums accent-text">
+                      {typeof explodeOverride === 'number'
+                        ? `${Math.round(explodeOverride * 100)}% manual`
+                        : 'Scroll sync'}
+                    </span>
+                    {typeof explodeOverride === 'number' && (
+                      <button
+                        type="button"
+                        onClick={() => setExplodeOverride(null)}
+                        aria-label="Reset explode slider to scroll synchronization"
+                        className="inline-flex min-h-[28px] items-center gap-1 rounded-[8px] border border-white/15 px-2 text-[11px] text-ink hover:border-white/30"
+                      >
+                        <RotateCcw aria-hidden="true" className="h-3 w-3" /> Auto
+                      </button>
+                    )}
+                  </div>
                 </div>
+                <input
+                  id="explode-slider"
+                  type="range"
+                  min="0"
+                  max="100"
+                  value={typeof explodeOverride === 'number' ? Math.round(explodeOverride * 100) : 0}
+                  onChange={(e) => setExplodeOverride(Number(e.target.value) / 100)}
+                  className="mt-2 h-2 w-full cursor-pointer appearance-none rounded-full bg-white/15 accent-[var(--accent)]"
+                />
               </div>
-              <input
-                id="explode-slider"
-                type="range"
-                min="0"
-                max="100"
-                value={typeof explodeOverride === 'number' ? Math.round(explodeOverride * 100) : 0}
-                onChange={(e) => setExplodeOverride(Number(e.target.value) / 100)}
-                className="mt-2.5 h-2 w-full cursor-pointer appearance-none rounded-full bg-white/15 accent-[var(--accent)]"
-              />
+
+              <div>
+                <div className="flex items-center justify-between font-mono text-xs text-mute">
+                  <label htmlFor="shader-slider">GLSL shader intensity</label>
+                  <span className="tabular-nums accent-text">{Math.round(shaderEnergy * 100)}%</span>
+                </div>
+                <input
+                  id="shader-slider"
+                  type="range"
+                  min="20"
+                  max="150"
+                  value={Math.round(shaderEnergy * 100)}
+                  onChange={(e) => setShaderEnergy(Number(e.target.value) / 100)}
+                  className="mt-2 h-2 w-full cursor-pointer appearance-none rounded-full bg-white/15 accent-[var(--accent)]"
+                />
+              </div>
             </div>
 
             <div className="mt-5 grid grid-cols-2 gap-3 border-t border-white/10 pt-4 font-mono text-xs">
@@ -342,7 +407,7 @@ export default function HomePage() {
       <section id="telemetry" className="relative z-20 flex min-h-[82vh] items-end px-[var(--gut)] pb-20">
         <div className="mx-auto grid w-full max-w-7xl items-end gap-10 md:grid-cols-12">
           <div className="md:col-span-5">
-            <h2 className="display-headline text-5xl text-ink sm:text-6xl">
+            <h2 className="display-headline text-5xl sm:text-6xl">
               LIVE STAGE
               <br />
               TELEMETRY
@@ -358,21 +423,21 @@ export default function HomePage() {
           </div>
 
           <div className="grid grid-cols-3 gap-4 sm:gap-6 md:col-span-7">
-            <div className="rounded-2xl border border-white/[0.09] bg-[#0c0d10]/85 p-5 backdrop-blur-md">
+            <div className="liquid-glass luxury-card rounded-2xl p-5">
               <p className="font-sans text-3xl font-light tabular-nums text-ink sm:text-5xl">
                 {activeShards}
                 <span className="ml-1 text-base text-mute">/12</span>
               </p>
               <p className="mt-1.5 font-mono text-xs text-faint">3D assemblies</p>
             </div>
-            <div className="rounded-2xl border border-white/[0.09] bg-[#0c0d10]/85 p-5 backdrop-blur-md">
+            <div className="liquid-glass luxury-card rounded-2xl p-5">
               <p className="font-sans text-3xl font-light tabular-nums text-ink sm:text-5xl">
                 {orbitDeg}
                 <span className="ml-0.5 text-base text-mute">°</span>
               </p>
               <p className="mt-1.5 font-mono text-xs text-faint">Orbit sweep</p>
             </div>
-            <div className="rounded-2xl border border-white/[0.09] bg-[#0c0d10]/85 p-5 backdrop-blur-md">
+            <div className="liquid-glass luxury-card rounded-2xl p-5">
               <p className="font-sans text-3xl font-light tabular-nums text-ink sm:text-5xl">
                 {frameRate}
                 <span className="ml-1 text-base text-mute">FPS</span>
@@ -401,14 +466,14 @@ export default function HomePage() {
             curve={80}
             fade={12}
             paused={stagePaused}
-            className="h-[540px] w-full rounded-2xl border border-white/[0.09] bg-[#0a0a0b] sm:h-[600px]"
+            className="liquid-glass h-[540px] w-full rounded-2xl sm:h-[620px]"
           >
             <div className="relative z-10 flex h-full flex-col items-center justify-between py-10 text-center">
               <div className="px-6">
                 <p className="font-mono text-xs accent-text">
                   Recruitment 2026 · {CLUB_META.campus}
                 </p>
-                <h2 className="display-headline mt-2 text-balance text-4xl text-ink sm:text-6xl">
+                <h2 className="display-headline mt-2 text-balance text-4xl sm:text-6xl">
                   CLUB GALLERY
                 </h2>
               </div>
@@ -440,7 +505,7 @@ export default function HomePage() {
       <section className="editorial-sheet px-[var(--gut)] py-24">
         <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <h2 className="display-headline text-5xl text-ink sm:text-6xl">QUESTIONS</h2>
+            <h2 className="display-headline text-5xl sm:text-6xl">QUESTIONS</h2>
             <p className="mt-3 text-sm text-mute">
               Details on INNOTECH Club eligibility, UI Pirates under AVYAKT 5.0, and Recruitment
               2026 at GIET University.
@@ -482,7 +547,7 @@ export default function HomePage() {
       {/* 11. COHORT CYCLE TICKET */}
       <section id="reserve" className="editorial-sheet px-[var(--gut)] py-28">
         <div className="mx-auto max-w-xl text-center">
-          <h2 className="display-headline text-5xl text-ink sm:text-6xl">AVYAKT 5.0</h2>
+          <h2 className="display-headline text-5xl sm:text-6xl">AVYAKT 5.0</h2>
           <p className="mt-3 text-sm text-mute">
             Apply to join INNOTECH Club under the CSE Department at GIET University or register for
             the UI Pirates prototyping challenge.

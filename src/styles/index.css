@@ -62,7 +62,7 @@
 @keyframes heroEnterUp {
   0% {
     opacity: 0;
-    transform: translate3d(0, 12px, 0);
+    transform: translate3d(0, 14px, 0);
   }
   100% {
     opacity: 1;
@@ -71,16 +71,16 @@
 }
 
 .hero-enter {
-  animation: heroEnterUp 0.65s var(--ease-lux) both;
+  animation: heroEnterUp 0.68s var(--ease-lux) both;
 }
 .hero-enter-delay-1 {
-  animation: heroEnterUp 0.58s var(--ease-lux) 0.1s both;
+  animation: heroEnterUp 0.6s var(--ease-lux) 0.1s both;
 }
 .hero-enter-delay-2 {
-  animation: heroEnterUp 0.52s var(--ease-lux) 0.18s both;
+  animation: heroEnterUp 0.54s var(--ease-lux) 0.18s both;
 }
 
-/* Crisp architectural stencil wordmark behind 3D emblem (no muddy blur or yellow glow) */
+/* Crisp architectural stencil wordmark behind 3D emblem */
 .hero-wordmark {
   font-family: 'Anton', sans-serif;
   font-size: clamp(6.5rem, 23.5vw, 26rem);
@@ -88,53 +88,105 @@
   letter-spacing: 0.025em;
   text-transform: uppercase;
   color: transparent;
-  -webkit-text-stroke: 1px rgba(243, 239, 233, 0.065);
+  -webkit-text-stroke: 1px rgba(243, 239, 233, 0.068);
   user-select: none;
   pointer-events: none;
 }
 
-/* Split-tone giant section heading */
+/* Machined brushed-titanium display headlines */
 .display-headline {
   font-family: 'Anton', sans-serif;
   text-transform: uppercase;
   letter-spacing: 0.015em;
   line-height: 0.94;
   text-wrap: balance;
+  background: linear-gradient(180deg, #ffffff 0%, #ece7df 56%, #99938b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .display-outline {
   color: transparent;
-  -webkit-text-stroke: 1.25px rgba(243, 239, 233, 0.26);
+  -webkit-text-stroke: 1.25px rgba(243, 239, 233, 0.28);
+  background: none;
+  -webkit-background-clip: initial;
+  background-clip: initial;
 }
 
-/* Quiet architectural chrome (unslop: no colored shadow or glow) */
-.glass-pill {
-  background: rgba(15, 16, 20, 0.84);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(243, 239, 233, 0.09);
+/* Liquid Glass UI surface (frosted refraction + top specular rim) */
+.glass-pill,
+.liquid-glass {
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.075) 0%,
+    rgba(18, 19, 24, 0.72) 48%,
+    rgba(10, 11, 15, 0.86) 100%
+  );
+  backdrop-filter: blur(24px) saturate(165%);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+    0 16px 40px rgba(0, 0, 0, 0.45);
 }
 
 .editorial-sheet {
   position: relative;
   z-index: 25;
-  background: #0a0a0b;
-  border-top: 1px solid rgba(243, 239, 233, 0.08);
+  background: linear-gradient(180deg, #0b0c10 0%, #090a0c 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-/* Stepped neutral surface card with quiet hairline (zero colored shadow or wash) */
+/* Liquid Spotlight Card with cursor-tracked specular refraction */
 .luxury-card {
   position: relative;
-  background: #101115;
-  border: 1px solid rgba(243, 239, 233, 0.09);
-  transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+  background: linear-gradient(
+    165deg,
+    rgba(24, 25, 32, 0.86) 0%,
+    rgba(13, 14, 18, 0.94) 55%,
+    rgba(10, 11, 14, 0.98) 100%
+  );
+  backdrop-filter: blur(20px) saturate(145%);
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.11),
+    0 18px 44px rgba(0, 0, 0, 0.42);
+  transition:
+    border-color 0.24s var(--ease-lux),
+    transform 0.26s var(--ease-lux),
+    box-shadow 0.28s var(--ease-lux);
+}
+
+.luxury-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    440px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 255, 255, 0.075),
+    rgba(var(--accent-rgb), 0.04) 36%,
+    transparent 62%
+  );
+  transition: opacity 0.28s ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
+  .luxury-card:hover::before {
+    opacity: 1;
+  }
+
   .luxury-card:hover {
-    background: #14151a;
-    border-color: rgba(243, 239, 233, 0.18);
-    transform: translateY(-2px);
+    border-color: rgba(255, 255, 255, 0.22);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.2),
+      0 26px 56px rgba(0, 0, 0, 0.56);
+    transform: translateY(-3px);
   }
 }
 
@@ -163,7 +215,7 @@
   background: var(--ink);
   transform: scaleX(0);
   transform-origin: right;
-  transition: transform 0.2s var(--ease-lux);
+  transition: transform 0.22s var(--ease-lux);
 }
 .link-draw:hover::after,
 .link-draw:focus-visible::after {
@@ -186,6 +238,31 @@
 
 .accordion-inner {
   overflow: hidden;
+}
+
+/* Architectural studio marquee ribbon */
+@keyframes marqueeScroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee-wrap {
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 34s linear infinite;
+}
+
+.marquee-wrap:hover .marquee-track {
+  animation-play-state: paused;
 }
 
 /* Schematic pulse loop inside tech wing cards */
@@ -241,6 +318,7 @@
   .hero-enter,
   .hero-enter-delay-1,
   .hero-enter-delay-2,
+  .marquee-track,
   .diagram-pulse,
   .scan-sweep {
     animation: none !important;

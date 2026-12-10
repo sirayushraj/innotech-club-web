@@ -84,17 +84,17 @@ export default function TeamPage() {
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="liquid-glass flex flex-wrap gap-1.5 rounded-[14px] p-1.5">
             {FILTERS.map((f) => (
               <button
                 key={f}
                 type="button"
                 aria-pressed={filter === f}
                 onClick={() => setFilter(f)}
-                className={`min-h-[44px] rounded-[10px] border px-4 py-1.5 font-mono text-xs transition-colors ${
+                className={`min-h-[40px] rounded-[10px] px-4 py-1.5 font-mono text-xs transition-all ${
                   filter === f
-                    ? 'border-white/30 bg-white/12 text-ink'
-                    : 'border-white/10 bg-[#101115] text-mute hover:text-ink'
+                    ? 'bg-white/15 text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]'
+                    : 'text-mute hover:bg-white/[0.05] hover:text-ink'
                 }`}
               >
                 {f}
@@ -112,7 +112,7 @@ export default function TeamPage() {
                     src={m.photo}
                     alt={`${m.title} — INNOTECH Club`}
                     loading="lazy"
-                    className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+                    className="h-full w-full object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]"
                   />
                 </div>
                 <div className="flex items-center gap-4">

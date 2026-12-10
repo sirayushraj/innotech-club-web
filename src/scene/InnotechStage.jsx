@@ -4,9 +4,6 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { useLocation } from 'react-router-dom';
 import { FINISH_PRESETS, useTheme } from '../context/ThemeContext';
 
-/**
- * 12 named child nodes inside public/models/innotech_logo.glb (INNOTECH_Mark_Geometry)
- */
 const EXPLODE_VECTORS = {
   Yellow_TopChevron: [0.0, 1.55, 0.45],
   Yellow_MidRight: [1.35, 0.55, 0.65],
@@ -32,8 +29,7 @@ const ROUTE_PRESETS = {
 };
 
 /* -------------------------------------------------------------------------- */
-/*  GLSL 1: Full-Screen Architectural Studio Atmosphere Shader                */
-/*  Silky obsidian caustics in upper field; calm deep #08080a at bottom edge  */
+/*  GLSL 1: Domain-Warped Liquid Silk & Architectural Horizon Shader          */
 /* -------------------------------------------------------------------------- */
 const BACKDROP_VERT = /* glsl */ `
   varying vec2 vUv;
@@ -50,6 +46,8 @@ const BACKDROP_FRAG = /* glsl */ `
   uniform vec3 uAccent;
   uniform vec3 uSecondary;
   uniform float uScroll;
+  uniform float uScrollVel;
+  uniform float uEnergy;
   varying vec2 vUv;
 
   float hash(vec2 p) {
@@ -73,7 +71,7 @@ const BACKDROP_FRAG = /* glsl */ `
     mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
     for (int i = 0; i < 4; i++) {
       v += a * noise(p);
-      p = rot * p * 2.02;
+      p = rot * p * 2.04;
       a *= 0.5;
     }
     return v;
@@ -83,31 +81,41 @@ const BACKDROP_FRAG = /* glsl */ `
     vec2 aspect = vec2(uResolution.x / max(uResolution.y, 1.0), 1.0);
     vec2 p = (vUv - 0.5) * aspect;
 
-    // Base deep architectural obsidian
-    vec3 col = vec3(0.031, 0.032, 0.037);
+    // Deep obsidian studio base
+    vec3 col = vec3(0.030, 0.031, 0.037);
 
-    // Subtle flowing silk caustic field behind the 3D mark (centered slightly high)
-    vec2 center = vec2(uMouse.x * 0.08, 0.08 + uMouse.y * 0.04);
-    float d = length(p - center);
+    // Double domain-warped liquid mercury / silk caustics
+    float t = uTime * (0.055 + uScrollVel * 0.04);
+    vec2 q = vec2(
+      fbm(p * 1.85 + vec2(t, -t * 0.6) + uMouse * 0.12),
+      fbm(p * 1.85 + vec2(5.2, 1.3) - vec2(t * 0.5, t))
+    );
+    float r = fbm(p * 2.4 + 2.2 * q + vec2(0.0, uScroll * 0.9));
 
-    float flow = fbm(p * 2.1 + vec2(uTime * 0.045, -uTime * 0.03));
-    float flow2 = fbm(p * 3.4 - vec2(uTime * 0.03, uTime * 0.04) + flow * 0.65);
+    // Sharp silky ridge lines inside the liquid warp
+    float ridge = pow(1.0 - abs(r * 2.0 - 1.0), 4.0);
 
-    // Tight, refined studio spotlight behind the upper 3D mark ONLY (fades cleanly to zero at bottom)
-    float bottomCalmMask = smoothstep(0.18, 0.56, vUv.y);
-    float upperKey = exp(-d * 3.2) * (0.35 + 0.65 * flow2) * bottomCalmMask;
-    float coolRim = exp(-length(p - vec2(-0.42, 0.16)) * 2.8) * flow * bottomCalmMask;
+    // Keep bottom 28% calm for effortless typography contrast
+    float bottomCalm = smoothstep(0.16, 0.54, vUv.y);
+    vec2 keyCenter = vec2(uMouse.x * 0.09, 0.11 + uMouse.y * 0.05);
+    float distKey = length(p - keyCenter);
 
-    col += uAccent * upperKey * 0.095;
-    col += uSecondary * coolRim * 0.075;
+    float upperSilk = exp(-distKey * 2.6) * (0.35 + 0.65 * r) * bottomCalm;
+    float coolSweep = exp(-length(p - vec2(-0.46, 0.18)) * 2.4) * q.x * bottomCalm;
+    float iridescentBand = ridge * exp(-distKey * 1.9) * bottomCalm;
 
-    // Ultra-subtle optical studio hairlines in far background
-    float horizon = exp(-abs(vUv.y - (0.34 - uScroll * 0.08)) * 420.0) * 0.045 * (1.0 - abs(vUv.x - 0.5) * 1.4);
-    col += vec3(0.95, 0.93, 0.90) * max(horizon, 0.0);
+    col += uAccent * upperSilk * (0.09 * uEnergy);
+    col += uSecondary * coolSweep * (0.095 * uEnergy);
+    col += mix(uSecondary, vec3(0.96, 0.95, 0.92), 0.45) * iridescentBand * (0.08 * uEnergy);
 
-    // Vignette
-    float vig = smoothstep(1.35, 0.3, length(p));
-    col *= mix(0.75, 1.0, vig);
+    // Subtle parallax optical scanlines / horizon hairlines
+    float h1 = exp(-abs(vUv.y - (0.36 - uScroll * 0.14)) * 420.0) * 0.045;
+    float h2 = exp(-abs(vUv.y - (0.68 - uScroll * 0.08)) * 520.0) * 0.03;
+    float xFade = max(0.0, 1.0 - abs(vUv.x - 0.5) * 1.5);
+    col += vec3(0.95, 0.93, 0.90) * (h1 + h2) * xFade;
+
+    float vig = smoothstep(1.38, 0.28, length(p));
+    col *= mix(0.72, 1.0, vig);
 
     gl_FragColor = vec4(col, 1.0);
   }
@@ -115,7 +123,6 @@ const BACKDROP_FRAG = /* glsl */ `
 
 /* -------------------------------------------------------------------------- */
 /*  GLSL 2: Precision Polar Studio Dial Floor Shader                          */
-/*  Anti-aliased concentric rings & 72-tick degree dial, zero specular glare  */
 /* -------------------------------------------------------------------------- */
 const DIAL_VERT = /* glsl */ `
   varying vec2 vWorldPos;
@@ -133,6 +140,7 @@ const DIAL_FRAG = /* glsl */ `
   uniform vec3 uAccent;
   uniform vec3 uSecondary;
   uniform vec2 uCenter;
+  uniform float uEnergy;
   varying vec2 vWorldPos;
 
   void main() {
@@ -140,10 +148,8 @@ const DIAL_FRAG = /* glsl */ `
     float r = length(p);
     float angle = atan(p.y, p.x);
 
-    // Distance fade so floor melts seamlessly into obsidian
     float edgeFade = 1.0 - smoothstep(1.8, 5.4, r);
 
-    // Concentric precision rings using fwidth for razor-sharp anti-aliasing
     float r1 = abs(r - (1.42 + uExplode * 0.18));
     float r2 = abs(r - (2.15 + uExplode * 0.28));
     float r3 = abs(r - (3.05 + uExplode * 0.35));
@@ -153,29 +159,24 @@ const DIAL_FRAG = /* glsl */ `
     float ring2 = 1.0 - smoothstep(0.0, fw * 1.5, r2);
     float ring3 = 1.0 - smoothstep(0.0, fw * 1.5, r3);
 
-    // 72 degree calibration ticks between r1 and r2
     float tickPhase = fract((angle + uTime * 0.04) * 72.0 / 6.2831853);
     float tickMask = smoothstep(0.46, 0.5, abs(tickPhase - 0.5)) * step(1.48, r) * step(r, 1.62);
 
-    // Subtle sweeping radar arc
-    float sweep = smoothstep(0.85, 1.0, cos(angle - uTime * 0.45)) * smoothstep(2.6, 1.3, r);
+    float sweep = smoothstep(0.84, 1.0, cos(angle - uTime * 0.45)) * smoothstep(2.6, 1.3, r);
 
     vec3 ink = vec3(0.95, 0.94, 0.91);
     vec3 col = vec3(0.0);
-    float alpha = 0.0;
+    col += ink * (ring1 * 0.24 + ring3 * 0.13 + tickMask * 0.18);
+    col += mix(uSecondary, uAccent, 0.6) * (ring2 * 0.28 + sweep * 0.10 * uEnergy);
 
-    col += ink * (ring1 * 0.22 + ring3 * 0.12 + tickMask * 0.16);
-    col += mix(uSecondary, uAccent, 0.65) * (ring2 * 0.26 + sweep * 0.08);
-
-    alpha = (ring1 * 0.22 + ring2 * 0.26 + ring3 * 0.12 + tickMask * 0.18 + sweep * 0.08) * edgeFade * uOpacity;
-
+    float alpha = (ring1 * 0.24 + ring2 * 0.28 + ring3 * 0.13 + tickMask * 0.18 + sweep * 0.10) * edgeFade * uOpacity;
     if (alpha < 0.002) discard;
     gl_FragColor = vec4(col, alpha);
   }
 `;
 
 /* -------------------------------------------------------------------------- */
-/*  GLSL 3: Subtle Energy Halo Ring Around Emblem Center                      */
+/*  GLSL 3: Liquid Iridescent Aperture Halo Around Emblem                     */
 /* -------------------------------------------------------------------------- */
 const HALO_VERT = /* glsl */ `
   varying vec2 vUv;
@@ -190,6 +191,7 @@ const HALO_FRAG = /* glsl */ `
   uniform float uExplode;
   uniform vec3 uAccent;
   uniform vec3 uSecondary;
+  uniform float uEnergy;
   varying vec2 vUv;
 
   void main() {
@@ -197,16 +199,64 @@ const HALO_FRAG = /* glsl */ `
     float r = length(p);
     float a = atan(p.y, p.x);
 
-    float targetR = 0.34 + uExplode * 0.08;
+    float wave = sin(a * 4.0 + uTime * 0.9) * 0.006 * uEnergy;
+    float targetR = 0.34 + uExplode * 0.08 + wave;
     float dist = abs(r - targetR);
-    float line = exp(-dist * 150.0);
-    float glow = exp(-dist * 26.0) * 0.18;
 
-    float arc = 0.45 + 0.55 * sin(a * 2.0 - uTime * 0.85);
-    vec3 col = mix(uSecondary, uAccent, 0.5 + 0.5 * cos(a + uTime * 0.5));
-    float alpha = (line * 0.42 + glow) * arc * smoothstep(0.5, 0.42, r);
+    float crisp = exp(-dist * 180.0);
+    float corona = exp(-dist * 24.0) * 0.14 * uEnergy;
+    float secondaryRing = exp(-abs(r - (targetR + 0.045)) * 210.0) * 0.22;
 
+    float arc = 0.45 + 0.55 * sin(a * 2.0 - uTime * 0.7);
+    vec3 col = mix(uSecondary, uAccent, 0.5 + 0.5 * cos(a * 2.0 + uTime * 0.5));
+    col = mix(col, vec3(0.97, 0.96, 0.94), crisp * 0.4);
+
+    float alpha = (crisp * 0.45 + corona + secondaryRing) * arc * smoothstep(0.5, 0.42, r);
     gl_FragColor = vec4(col, alpha);
+  }
+`;
+
+/* -------------------------------------------------------------------------- */
+/*  GLSL 4: Soft Bokeh Micro-Particle Shader (Masked above bottom text)       */
+/* -------------------------------------------------------------------------- */
+const DUST_VERT = /* glsl */ `
+  attribute float aSeed;
+  uniform float uTime;
+  uniform float uExplode;
+  uniform float uPixelRatio;
+  varying float vAlpha;
+  varying float vSeed;
+
+  void main() {
+    vSeed = aSeed;
+    vec3 pos = position;
+    pos.y = mod(pos.y + uTime * (0.14 + uExplode * 0.18) + 3.5, 7.0) - 3.5;
+    pos.x += sin(uTime * 0.5 + aSeed * 6.283) * 0.18;
+
+    vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
+    gl_Position = projectionMatrix * mvPosition;
+    gl_PointSize = (18.0 + sin(aSeed * 12.0) * 6.0) * uPixelRatio / max(-mvPosition.z, 1.0);
+
+    // Fade out near bottom & top edges so hero typography stays clean
+    float vertMask = smoothstep(-2.4, -0.4, pos.y) * smoothstep(3.4, 1.8, pos.y);
+    float twinkle = 0.45 + 0.55 * sin(uTime * 1.4 + aSeed * 19.0);
+    vAlpha = vertMask * twinkle * 0.55;
+  }
+`;
+
+const DUST_FRAG = /* glsl */ `
+  uniform vec3 uAccent;
+  uniform vec3 uSecondary;
+  uniform float uEnergy;
+  varying float vAlpha;
+  varying float vSeed;
+
+  void main() {
+    float d = length(gl_PointCoord - 0.5) * 2.0;
+    if (d > 1.0) discard;
+    float glow = pow(1.0 - d, 2.4);
+    vec3 col = mix(uAccent, uSecondary, fract(vSeed * 3.7));
+    gl_FragColor = vec4(col, glow * vAlpha * uEnergy);
   }
 `;
 
@@ -241,17 +291,20 @@ function makeStudioEnv(renderer) {
 export default function InnotechStage() {
   const canvasRef = useRef(null);
   const location = useLocation();
-  const { finish, explodeOverride, wireframeMode, stagePaused, setSceneReady } = useTheme();
+  const { finish, explodeOverride, shaderEnergy, wireframeMode, stagePaused, setSceneReady } = useTheme();
 
   const stateRef = useRef({
     route: location.pathname,
     finish,
     explodeOverride,
+    shaderEnergy,
     wireframeMode,
     stagePaused,
     mouseX: 0,
     mouseY: 0,
     scrollY: 0,
+    prevScrollY: 0,
+    scrollVel: 0,
     dragging: false,
     lastPointerX: 0,
     lastPointerY: 0,
@@ -272,6 +325,10 @@ export default function InnotechStage() {
   }, [explodeOverride]);
 
   useEffect(() => {
+    stateRef.current.shaderEnergy = shaderEnergy;
+  }, [shaderEnergy]);
+
+  useEffect(() => {
     stateRef.current.wireframeMode = wireframeMode;
   }, [wireframeMode]);
 
@@ -290,7 +347,8 @@ export default function InnotechStage() {
       alpha: false,
       powerPreference: 'high-performance',
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    const dpr = Math.min(window.devicePixelRatio, 2);
+    renderer.setPixelRatio(dpr);
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -307,7 +365,7 @@ export default function InnotechStage() {
     );
     camera.position.set(0, 0.25, 7.4);
 
-    // 1. Full-Screen Architectural Backdrop GLSL Shader
+    // 1. Domain-Warped Liquid Backdrop Shader
     const backdropUniforms = {
       uTime: { value: 0 },
       uMouse: { value: new THREE.Vector2(0, 0) },
@@ -315,6 +373,8 @@ export default function InnotechStage() {
       uAccent: { value: new THREE.Color(0xf5a600) },
       uSecondary: { value: new THREE.Color(0x1e7bff) },
       uScroll: { value: 0 },
+      uScrollVel: { value: 0 },
+      uEnergy: { value: 0.75 },
     };
     const backdropMesh = new THREE.Mesh(
       new THREE.PlaneGeometry(2, 2),
@@ -330,10 +390,10 @@ export default function InnotechStage() {
     backdropMesh.renderOrder = -10;
     scene.add(backdropMesh);
 
-    // Calibrated Studio Lighting Rig (focused on the 3D mark facets, zero floor blowout)
+    // Calibrated Studio Lighting Rig
     scene.add(new THREE.HemisphereLight(0xf6f3ed, 0x090a0d, 0.55));
 
-    const keyLight = new THREE.DirectionalLight(0xfff9f2, 2.2);
+    const keyLight = new THREE.DirectionalLight(0xfff9f2, 2.25);
     keyLight.position.set(-4.2, 6.2, 5.4);
     scene.add(keyLight);
 
@@ -345,11 +405,11 @@ export default function InnotechStage() {
     secondaryRim.position.set(3.1, 0.4, 1.9);
     scene.add(secondaryRim);
 
-    const edgeKicker = new THREE.DirectionalLight(0xffffff, 1.1);
+    const edgeKicker = new THREE.DirectionalLight(0xffffff, 1.15);
     edgeKicker.position.set(0.5, 2.5, -5.0);
     scene.add(edgeKicker);
 
-    // 2. Precision Polar Studio Dial Floor Shader (replaces boxy yellow-glare plinth)
+    // 2. Polar Dial Floor Shader
     const dialUniforms = {
       uTime: { value: 0 },
       uOpacity: { value: 0.85 },
@@ -357,6 +417,7 @@ export default function InnotechStage() {
       uAccent: { value: new THREE.Color(0xf5a600) },
       uSecondary: { value: new THREE.Color(0x1e7bff) },
       uCenter: { value: new THREE.Vector2(0, 0) },
+      uEnergy: { value: 0.75 },
     };
     const dialFloor = new THREE.Mesh(
       new THREE.PlaneGeometry(14, 14),
@@ -372,7 +433,7 @@ export default function InnotechStage() {
     dialFloor.position.set(0, -1.48, 0);
     scene.add(dialFloor);
 
-    // 3. Slim Matte Basalt Disc Pedestal (high roughness so zero yellow glare)
+    // Slim Matte Basalt Pedestal
     const discPedestal = new THREE.Mesh(
       new THREE.CylinderGeometry(1.38, 1.44, 0.08, 64),
       new THREE.MeshStandardMaterial({
@@ -384,15 +445,16 @@ export default function InnotechStage() {
     discPedestal.position.set(0, -1.52, 0);
     scene.add(discPedestal);
 
-    // 4. Precision GLSL Energy Halo centered around the 3D Emblem (well above bottom text)
+    // 3. Liquid Iridescent Aperture Halo Shader
     const haloUniforms = {
       uTime: { value: 0 },
       uExplode: { value: 0 },
       uAccent: { value: new THREE.Color(0xf5a600) },
       uSecondary: { value: new THREE.Color(0x1e7bff) },
+      uEnergy: { value: 0.75 },
     };
     const haloRing = new THREE.Mesh(
-      new THREE.PlaneGeometry(4.4, 4.4),
+      new THREE.PlaneGeometry(4.5, 4.5),
       new THREE.ShaderMaterial({
         vertexShader: HALO_VERT,
         fragmentShader: HALO_FRAG,
@@ -402,8 +464,42 @@ export default function InnotechStage() {
         blending: THREE.AdditiveBlending,
       })
     );
-    haloRing.position.set(0, 0.48, -0.6);
+    haloRing.position.set(0, 0.48, -0.65);
     scene.add(haloRing);
+
+    // 4. Custom GLSL Bokeh Dust Shader Points
+    const dustCount = 110;
+    const dustPos = new Float32Array(dustCount * 3);
+    const dustSeeds = new Float32Array(dustCount);
+    for (let i = 0; i < dustCount; i++) {
+      dustPos[i * 3] = (Math.random() - 0.5) * 10.5;
+      dustPos[i * 3 + 1] = (Math.random() - 0.5) * 6.8;
+      dustPos[i * 3 + 2] = (Math.random() - 0.5) * 5.0 - 0.8;
+      dustSeeds[i] = Math.random();
+    }
+    const dustGeo = new THREE.BufferGeometry();
+    dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+    dustGeo.setAttribute('aSeed', new THREE.BufferAttribute(dustSeeds, 1));
+    const dustUniforms = {
+      uTime: { value: 0 },
+      uExplode: { value: 0 },
+      uPixelRatio: { value: dpr },
+      uAccent: { value: new THREE.Color(0xf5a600) },
+      uSecondary: { value: new THREE.Color(0x1e7bff) },
+      uEnergy: { value: 0.75 },
+    };
+    const dustPoints = new THREE.Points(
+      dustGeo,
+      new THREE.ShaderMaterial({
+        vertexShader: DUST_VERT,
+        fragmentShader: DUST_FRAG,
+        uniforms: dustUniforms,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      })
+    );
+    scene.add(dustPoints);
 
     const logoRoot = new THREE.Group();
     scene.add(logoRoot);
@@ -478,13 +574,20 @@ export default function InnotechStage() {
     };
 
     const onScroll = () => {
-      stateRef.current.scrollY = window.scrollY;
+      const y = window.scrollY;
+      const delta = Math.abs(y - stateRef.current.prevScrollY);
+      stateRef.current.prevScrollY = y;
+      stateRef.current.scrollY = y;
+      stateRef.current.scrollVel = Math.min(2.5, stateRef.current.scrollVel + delta * 0.015);
     };
     const onResize = () => {
+      const nextDpr = Math.min(window.devicePixelRatio, 2);
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
+      renderer.setPixelRatio(nextDpr);
       renderer.setSize(window.innerWidth, window.innerHeight);
       backdropUniforms.uResolution.value.set(window.innerWidth, window.innerHeight);
+      dustUniforms.uPixelRatio.value = nextDpr;
     };
 
     window.addEventListener('pointerdown', onPointerDown, { passive: true });
@@ -504,6 +607,7 @@ export default function InnotechStage() {
       explode: 0,
       dragY: 0,
       dragX: 0,
+      energy: 0.75,
     };
 
     const targetPrimary = new THREE.Color(0xf5a600);
@@ -524,6 +628,7 @@ export default function InnotechStage() {
         route,
         finish: activeFinish,
         explodeOverride: ov,
+        shaderEnergy: targetEnergy,
         wireframeMode: wf,
         stagePaused: paused,
         mouseX,
@@ -536,6 +641,7 @@ export default function InnotechStage() {
         simTime += dt;
       }
 
+      stateRef.current.scrollVel *= 0.92;
       if (!dragging) {
         stateRef.current.dragRotY *= 0.965;
         stateRef.current.dragRotX *= 0.965;
@@ -610,6 +716,7 @@ export default function InnotechStage() {
       live.explode += (targetExplode - live.explode) * 0.08;
       live.dragY += (stateRef.current.dragRotY - live.dragY) * 0.12;
       live.dragX += (stateRef.current.dragRotX - live.dragX) * 0.12;
+      live.energy += (targetEnergy - live.energy) * 0.08;
 
       camera.position.set(live.camX, live.camY, live.camZ);
       camera.lookAt(live.logoX * 0.22, live.logoY * 0.35, 0);
@@ -646,12 +753,13 @@ export default function InnotechStage() {
       accentRim.color.lerp(targetPrimary, 0.07);
       secondaryRim.color.lerp(targetSecondary, 0.07);
 
-      // Update GLSL shader uniforms smoothly
       backdropUniforms.uTime.value = simTime;
       backdropUniforms.uMouse.value.lerp(new THREE.Vector2(mouseX, mouseY), 0.08);
       backdropUniforms.uAccent.value.lerp(targetPrimary, 0.07);
       backdropUniforms.uSecondary.value.lerp(targetSecondary, 0.07);
       backdropUniforms.uScroll.value = scrollNorm;
+      backdropUniforms.uScrollVel.value = stateRef.current.scrollVel;
+      backdropUniforms.uEnergy.value = live.energy;
 
       dialUniforms.uTime.value = simTime;
       dialUniforms.uOpacity.value = live.floorOp;
@@ -659,11 +767,19 @@ export default function InnotechStage() {
       dialUniforms.uAccent.value.lerp(targetPrimary, 0.07);
       dialUniforms.uSecondary.value.lerp(targetSecondary, 0.07);
       dialUniforms.uCenter.value.set(live.logoX, 0);
+      dialUniforms.uEnergy.value = live.energy;
 
       haloUniforms.uTime.value = simTime;
       haloUniforms.uExplode.value = live.explode;
       haloUniforms.uAccent.value.lerp(targetPrimary, 0.07);
       haloUniforms.uSecondary.value.lerp(targetSecondary, 0.07);
+      haloUniforms.uEnergy.value = live.energy;
+
+      dustUniforms.uTime.value = simTime;
+      dustUniforms.uExplode.value = live.explode;
+      dustUniforms.uAccent.value.lerp(targetPrimary, 0.07);
+      dustUniforms.uSecondary.value.lerp(targetSecondary, 0.07);
+      dustUniforms.uEnergy.value = live.energy;
 
       renderer.render(scene, camera);
     };

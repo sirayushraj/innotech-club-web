@@ -52,6 +52,7 @@ const ThemeContext = createContext(null);
 export function ThemeProvider({ children }) {
   const [finish, setFinish] = useState('solar');
   const [explodeOverride, setExplodeOverride] = useState(null);
+  const [shaderEnergy, setShaderEnergy] = useState(0.75);
   const [wireframeMode, setWireframeMode] = useState(false);
   const [stagePaused, setStagePaused] = useState(() =>
     typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -77,6 +78,8 @@ export function ThemeProvider({ children }) {
         preset: FINISH_PRESETS[finish],
         explodeOverride,
         setExplodeOverride,
+        shaderEnergy,
+        setShaderEnergy,
         wireframeMode,
         setWireframeMode,
         stagePaused,

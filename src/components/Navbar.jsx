@@ -37,7 +37,7 @@ export default function Navbar({ onOpenPalette }) {
     <header className="fixed top-0 left-0 right-0 z-50 px-[var(--gut)] py-4">
       <div className="pointer-events-none fixed left-0 right-0 top-0 h-[1px] bg-white/[0.06]">
         <div
-          className="h-full bg-white/45 transition-[width] duration-150"
+          className="h-full bg-gradient-to-r from-white/40 via-[var(--accent)] to-white/70 transition-[width] duration-150"
           style={{ width: `${scrollPct * 100}%` }}
         />
       </div>
@@ -62,16 +62,18 @@ export default function Navbar({ onOpenPalette }) {
           </span>
         </Link>
 
-        {/* Quiet Navigation */}
-        <nav aria-label="Main" className="glass-pill hidden items-center gap-1 rounded-[12px] px-1.5 py-1 md:flex">
+        {/* Liquid Glass Navigation Capsule */}
+        <nav aria-label="Main" className="liquid-glass hidden items-center gap-1 rounded-[14px] px-1.5 py-1 md:flex">
           {NAV_ITEMS.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
               end={item.to === '/'}
               className={({ isActive }) =>
-                `relative rounded-[8px] px-3.5 py-1.5 text-xs font-medium transition-colors duration-150 ${
-                  isActive ? 'bg-white/10 text-ink' : 'text-mute hover:text-ink'
+                `relative rounded-[10px] px-3.5 py-1.5 text-xs font-medium transition-all duration-150 ${
+                  isActive
+                    ? 'bg-white/15 text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]'
+                    : 'text-mute hover:bg-white/[0.05] hover:text-ink'
                 }`
               }
             >
@@ -86,7 +88,7 @@ export default function Navbar({ onOpenPalette }) {
             type="button"
             onClick={cycleFinish}
             aria-label={`Studio lighting finish: ${preset.name}. Activate to cycle finish.`}
-            className="glass-pill flex min-h-[40px] items-center gap-2 rounded-[10px] px-3 text-xs text-mute transition-colors hover:border-white/20 hover:text-ink"
+            className="liquid-glass flex min-h-[40px] items-center gap-2 rounded-[11px] px-3 text-xs text-mute transition-colors hover:border-white/25 hover:text-ink"
           >
             <span className="h-2 w-2 rounded-full" style={{ backgroundColor: preset.swatch }} />
             <span className="hidden lg:inline">{preset.name}</span>
@@ -97,7 +99,7 @@ export default function Navbar({ onOpenPalette }) {
               type="button"
               onClick={onOpenPalette}
               aria-label="Open command palette"
-              className="glass-pill flex min-h-[40px] items-center gap-1.5 rounded-[10px] px-3 font-mono text-[11px] text-mute transition-colors hover:border-white/20 hover:text-ink"
+              className="liquid-glass flex min-h-[40px] items-center gap-1.5 rounded-[11px] px-3 font-mono text-[11px] text-mute transition-colors hover:border-white/25 hover:text-ink"
             >
               <Command aria-hidden="true" className="h-3.5 w-3.5" />
               <span>K</span>
@@ -114,7 +116,7 @@ export default function Navbar({ onOpenPalette }) {
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
           aria-controls="mobile-nav-panel"
-          className="glass-pill flex h-11 w-11 items-center justify-center rounded-[10px] text-ink md:hidden"
+          className="liquid-glass flex h-11 w-11 items-center justify-center rounded-[11px] text-ink md:hidden"
           aria-label={open ? 'Close navigation menu' : 'Open navigation menu'}
         >
           {open ? <X aria-hidden="true" className="h-5 w-5" /> : <Menu aria-hidden="true" className="h-5 w-5" />}
@@ -122,7 +124,7 @@ export default function Navbar({ onOpenPalette }) {
       </div>
 
       {open && (
-        <div id="mobile-nav-panel" className="glass-pill mt-3 rounded-2xl p-4 md:hidden">
+        <div id="mobile-nav-panel" className="liquid-glass mt-3 rounded-2xl p-4 md:hidden">
           <div className="flex flex-col gap-1">
             {NAV_ITEMS.map((item) => (
               <NavLink
@@ -132,7 +134,7 @@ export default function Navbar({ onOpenPalette }) {
                 onClick={() => setOpen(false)}
                 className={({ isActive }) =>
                   `flex min-h-[44px] items-center rounded-[10px] px-4 text-sm ${
-                    isActive ? 'bg-white/10 text-ink' : 'text-mute hover:text-ink'
+                    isActive ? 'bg-white/12 text-ink' : 'text-mute hover:text-ink'
                   }`
                 }
               >

@@ -35,6 +35,20 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
+  // Lightweight pointer spotlight tracker for .luxury-card specular refraction
+  useEffect(() => {
+    if (!window.matchMedia('(pointer: fine)').matches) return;
+    const onPointerMove = (e) => {
+      const card = e.target?.closest?.('.luxury-card');
+      if (!card) return;
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+      card.style.setProperty('--my', `${e.clientY - rect.top}px`);
+    };
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    return () => window.removeEventListener('pointermove', onPointerMove);
+  }, []);
+
   return (
     <ThemeProvider>
       <BrowserRouter>
