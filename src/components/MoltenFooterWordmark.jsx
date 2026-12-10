@@ -13,12 +13,12 @@ export default function MoltenFooterWordmark() {
     const ctx = canvas.getContext('2d');
 
     const trail = [];
-    const embers = Array.from({ length: 34 }, () => ({
+    const embers = Array.from({ length: 42 }, () => ({
       x: Math.random(),
       y: Math.random(),
-      vx: (Math.random() - 0.5) * 0.0007,
-      vy: -(0.0008 + Math.random() * 0.0018),
-      r: 0.8 + Math.random() * 1.6,
+      vx: (Math.random() - 0.5) * 0.0008,
+      vy: -(0.0009 + Math.random() * 0.002),
+      r: 0.9 + Math.random() * 1.8,
     }));
     let pointer = { x: -1000, y: -1000, active: false };
     let raf = 0;
@@ -30,7 +30,7 @@ export default function MoltenFooterWordmark() {
       const y = (e.clientY - rect.top) * dpr;
       pointer = { x, y, active: true };
       trail.push({ x, y, life: 1 });
-      if (trail.length > 28) trail.shift();
+      if (trail.length > 30) trail.shift();
     };
     const onLeave = () => {
       pointer.active = false;
@@ -50,21 +50,37 @@ export default function MoltenFooterWordmark() {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
-      ctx.fillStyle = 'rgba(255, 110, 45, 0.07)';
+      // Opaque sculpted dark slate base (alpha = 1.0 so source-atop effects render at full brightness)
+      const baseGrad = ctx.createLinearGradient(0, h * 0.15, 0, h * 0.85);
+      baseGrad.addColorStop(0, '#272933');
+      baseGrad.addColorStop(0.55, '#191a21');
+      baseGrad.addColorStop(1, '#111217');
+      ctx.fillStyle = baseGrad;
       ctx.fillText('INNOTECH', w / 2, h / 2 + fontSize * 0.04);
 
+      // Clip all molten light, sweeping reflection & rising embers strictly inside the letterforms
       ctx.save();
       ctx.globalCompositeOperation = 'source-atop';
 
-      const t = stagePaused ? 0.5 : performance.now() * 0.0006;
-      const idleX = w * (0.5 + Math.sin(t) * 0.34);
-      const idleY = h * 0.5;
-      const amb = ctx.createRadialGradient(idleX, idleY, 10, idleX, idleY, w * 0.24);
-      amb.addColorStop(0, `${preset.swatch}55`);
+      const t = stagePaused ? 0.5 : performance.now() * 0.00075;
+      const idleX = w * (0.5 + Math.sin(t) * 0.36);
+      const idleY = h * 0.48;
+      const amb = ctx.createRadialGradient(idleX, idleY, 12, idleX, idleY, w * 0.26);
+      amb.addColorStop(0, `${preset.swatch}b8`);
+      amb.addColorStop(0.45, `${preset.swatch}48`);
       amb.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = amb;
       ctx.fillRect(0, 0, w, h);
 
+      // Secondary subtle cool rim sweep from opposite edge
+      const coolX = w * (0.5 - Math.sin(t) * 0.32);
+      const cool = ctx.createRadialGradient(coolX, h * 0.55, 8, coolX, h * 0.55, w * 0.22);
+      cool.addColorStop(0, 'rgba(243, 239, 233, 0.28)');
+      cool.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = cool;
+      ctx.fillRect(0, 0, w, h);
+
+      // Crisp rising sparks inside letterforms
       for (const e of embers) {
         if (!stagePaused) {
           e.x += e.vx;
@@ -76,21 +92,25 @@ export default function MoltenFooterWordmark() {
         }
         ctx.beginPath();
         ctx.arc(e.x * w, e.y * h, e.r * dpr, 0, Math.PI * 2);
-        ctx.fillStyle = `${preset.swatch}88`;
+        ctx.fillStyle = `${preset.swatch}e0`;
         ctx.fill();
       }
 
+      // Interactive high-contrast molten cursor light trail
       for (let i = trail.length - 1; i >= 0; i--) {
         const pt = trail[i];
-        pt.life -= 0.024;
+        pt.life -= 0.022;
         if (pt.life <= 0) {
           trail.splice(i, 1);
           continue;
         }
-        const radius = w * 0.15 * pt.life;
+        const radius = w * 0.16 * pt.life;
         const g = ctx.createRadialGradient(pt.x, pt.y, 4, pt.x, pt.y, radius);
-        g.addColorStop(0, `rgba(255, 248, 225, ${pt.life * 0.95})`);
-        g.addColorStop(0.28, `${preset.swatch}${Math.floor(pt.life * 220).toString(16).padStart(2, '0')}`);
+        g.addColorStop(0, `rgba(255, 250, 238, ${Math.min(1, pt.life * 1.05)})`);
+        g.addColorStop(
+          0.32,
+          `${preset.swatch}${Math.floor(pt.life * 240).toString(16).padStart(2, '0')}`
+        );
         g.addColorStop(1, 'rgba(0,0,0,0)');
         ctx.fillStyle = g;
         ctx.beginPath();
@@ -99,12 +119,14 @@ export default function MoltenFooterWordmark() {
       }
       ctx.restore();
 
-      ctx.strokeStyle = 'rgba(243, 239, 233, 0.1)';
+      // High-contrast crisp machined outline around letterforms
+      ctx.strokeStyle = 'rgba(243, 239, 233, 0.3)';
       ctx.lineWidth = 1.5 * dpr;
       ctx.strokeText('INNOTECH', w / 2, h / 2 + fontSize * 0.04);
 
+      // Precision crosshair reticle at active pointer
       if (pointer.active) {
-        ctx.strokeStyle = 'rgba(243, 239, 233, 0.85)';
+        ctx.strokeStyle = 'rgba(243, 239, 233, 0.9)';
         ctx.lineWidth = 1.5 * dpr;
         ctx.beginPath();
         ctx.moveTo(pointer.x - 10 * dpr, pointer.y);
