@@ -8,7 +8,7 @@ const FILTERS = [
   { id: 'interviews', label: 'Recruitment 2026' },
 ];
 
-export default function ClubGallery() {
+export default function GalleryPage() {
   const [filter, setFilter] = useState('all');
   const [lightboxIdx, setLightboxIdx] = useState(null);
 
@@ -28,22 +28,22 @@ export default function ClubGallery() {
   const activePhoto = lightboxIdx !== null ? visible[lightboxIdx] : null;
 
   return (
-    <section id="gallery" className="editorial-sheet px-[var(--gut)] py-28">
+    <div className="relative z-20 min-h-screen px-[var(--gut)] pb-24 pt-36">
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div className="flex items-start gap-5">
             <img
               src={CLUB_META.logos.dark}
               alt="INNOTECH official club emblem — Pioneering Tomorrow's Tech Today"
-              className="hidden h-20 w-20 shrink-0 rounded-xl border border-white/10 object-contain bg-black p-1.5 sm:block"
+              className="hidden h-20 w-20 shrink-0 rounded-xl border border-white/10 bg-black p-1.5 object-contain sm:block"
             />
             <div>
               <p className="font-mono text-xs accent-text">
-                {CLUB_META.campus} · 07 Oct 2026
+                Gallery · {CLUB_META.campus} · 07 Oct 2026
               </p>
-              <h2 className="display-headline mt-2 text-5xl text-ink sm:text-7xl">
+              <h1 className="display-headline mt-2 text-6xl text-ink sm:text-7xl">
                 CLUB GALLERY
-              </h2>
+              </h1>
               <p className="mt-3 max-w-lg text-sm leading-relaxed text-mute">
                 Scenes from the INNOTECH Recruitment 2026 technical briefing, live AI/ML quiz,
                 and peer evaluation panels under CSE Department, GIET University.
@@ -145,6 +145,6 @@ export default function ClubGallery() {
           </div>
         </div>
       )}
-    </section>
+    </div>
   );
 }

@@ -26,6 +26,7 @@ const ROUTE_PRESETS = {
   '/': { camX: 0, camY: 0.25, camZ: 7.4, logoX: 0, logoY: 0.48, rotY: 0.16, floorOp: 0.85, explode: 0 },
   '/events': { camX: -1.1, camY: 0.55, camZ: 8.6, logoX: 2.35, logoY: 0.45, rotY: -0.42, floorOp: 0.35, explode: 0.28 },
   '/projects': { camX: 1.0, camY: -0.05, camZ: 8.2, logoX: -2.4, logoY: 0.3, rotY: 0.5, floorOp: 0.35, explode: 0.68 },
+  '/gallery': { camX: 0.8, camY: 0.35, camZ: 8.8, logoX: -2.3, logoY: 0.45, rotY: 0.38, floorOp: 0.25, explode: 0.35 },
   '/team': { camX: 0, camY: 0.75, camZ: 9.2, logoX: 0, logoY: 0.9, rotY: 0.0, floorOp: 0.25, explode: 0.2 },
   '/join': { camX: -0.4, camY: 0.2, camZ: 6.7, logoX: 2.0, logoY: 0.25, rotY: -0.32, floorOp: 0.4, explode: 0.45 },
 };

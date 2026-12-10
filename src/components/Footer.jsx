@@ -64,6 +64,7 @@ export default function Footer() {
                 <li><Link to="/" className="link-draw hover:text-ink">Inside</Link></li>
                 <li><Link to="/events" className="link-draw hover:text-ink">Events</Link></li>
                 <li><Link to="/projects" className="link-draw hover:text-ink">Projects</Link></li>
+                <li><Link to="/gallery" className="link-draw hover:text-ink">Gallery</Link></li>
                 <li><Link to="/team" className="link-draw hover:text-ink">Team</Link></li>
               </ul>
             </div>

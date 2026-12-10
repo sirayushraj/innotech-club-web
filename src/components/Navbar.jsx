@@ -8,6 +8,7 @@ const NAV_ITEMS = [
   { to: '/', label: 'Inside' },
   { to: '/events', label: 'Events' },
   { to: '/projects', label: 'Projects' },
+  { to: '/gallery', label: 'Gallery' },
   { to: '/team', label: 'Team' },
 ];
 

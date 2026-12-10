@@ -6,8 +6,8 @@ import HorizontalCarousel from '../components/HorizontalCarousel';
 import EmberParticleChart from '../components/EmberParticleChart';
 import ThermalLensInspect from '../components/ThermalLensInspect';
 import WireframeSpecs from '../components/WireframeSpecs';
-import ClubGallery from '../components/ClubGallery';
-import { CLUB_META } from '../data/clubData';
+import { TiltedGridHero } from '@/components/ui/tilted-grid-hero';
+import { CLUB_META, GALLERY_PHOTOS } from '../data/clubData';
 import { FINISH_PRESETS, useTheme } from '../context/ThemeContext';
 
 const STORY_BEATS = [
@@ -388,8 +388,44 @@ export default function HomePage() {
       {/* 5. OFFICIAL CLUB DOMAINS */}
       <HorizontalCarousel />
 
-      {/* 6. OFFICIAL CLUB GALLERY (RECRUITMENT 2026 & SESSIONS) */}
-      <ClubGallery />
+      {/* 6. 3D CYLINDRICAL CURVED GALLERY STREAM */}
+      <section id="gallery" className="editorial-sheet px-[var(--gut)] py-24">
+        <div className="mx-auto max-w-7xl">
+          <TiltedGridHero
+            images={GALLERY_PHOTOS}
+            speed={4}
+            tileHeight={26}
+            aspectRatio={16 / 9}
+            gap={6}
+            axis={56}
+            curve={80}
+            fade={12}
+            paused={stagePaused}
+            className="h-[540px] w-full rounded-2xl border border-white/[0.09] bg-[#0a0a0b] sm:h-[600px]"
+          >
+            <div className="relative z-10 flex h-full flex-col items-center justify-between py-10 text-center">
+              <div className="px-6">
+                <p className="font-mono text-xs accent-text">
+                  Recruitment 2026 · {CLUB_META.campus}
+                </p>
+                <h2 className="display-headline mt-2 text-balance text-4xl text-ink sm:text-6xl">
+                  CLUB GALLERY
+                </h2>
+              </div>
+
+              <div className="flex flex-col items-center gap-4 px-6">
+                <p className="max-w-md text-balance text-sm text-mute">
+                  Briefing sessions, live AI/ML quizzes, and recruitment panels across the CSE
+                  Department.
+                </p>
+                <EmberButton to="/gallery" small>
+                  Open full gallery
+                </EmberButton>
+              </div>
+            </div>
+          </TiltedGridHero>
+        </div>
+      </section>
 
       {/* 7. INTERACTIVE EMBER PARTICLE CHART */}
       <EmberParticleChart />

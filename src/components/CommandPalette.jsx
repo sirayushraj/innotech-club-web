@@ -23,6 +23,7 @@ export default function CommandPalette({ open, onClose }) {
       { id: 'nav-home', group: 'Navigate', label: 'Inside · 3D Studio Stage', hint: '/', run: () => navigate('/') },
       { id: 'nav-events', group: 'Navigate', label: 'Events · Gatherings & Sprints', hint: '/events', run: () => navigate('/events') },
       { id: 'nav-projects', group: 'Navigate', label: 'Projects · Selected Builds', hint: '/projects', run: () => navigate('/projects') },
+      { id: 'nav-gallery', group: 'Navigate', label: 'Gallery · Recruitment 2026 & Sessions', hint: '/gallery', run: () => navigate('/gallery') },
       { id: 'nav-team', group: 'Navigate', label: 'Team · Division Charters', hint: '/team', run: () => navigate('/team') },
       { id: 'nav-join', group: 'Navigate', label: 'Apply · Reserve Cohort Spot', hint: '/join', run: () => navigate('/join') },
       {

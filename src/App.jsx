@@ -10,6 +10,7 @@ import HomePage from './pages/HomePage';
 import EventsPage from './pages/EventsPage';
 import ProjectsPage from './pages/ProjectsPage';
 import TeamPage from './pages/TeamPage';
+import GalleryPage from './pages/GalleryPage';
 import JoinPage from './pages/JoinPage';
 
 function ScrollToTop() {
@@ -53,6 +54,7 @@ export default function App() {
               <Route path="/events" element={<EventsPage />} />
               <Route path="/projects" element={<ProjectsPage />} />
               <Route path="/team" element={<TeamPage />} />
+              <Route path="/gallery" element={<GalleryPage />} />
               <Route path="/join" element={<JoinPage />} />
             </Routes>
           </main>
