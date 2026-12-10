@@ -1,0 +1,50 @@
+:root {
+  --bg: #0a0a0b;
+  --surface: #0f1013;
+  --elevated: #15161b;
+  --ink: #f3efe9;
+  --mute: #a8a29a;
+  --faint: #6b665f;
+  --line: rgba(243, 239, 233, 0.11);
+  --line-strong: rgba(243, 239, 233, 0.22);
+
+  --accent: #f5a600;
+  --accent-rgb: 245, 166, 0;
+  --accent-secondary: #1e7bff;
+  --accent-secondary-rgb: 30, 123, 255;
+  --on-accent: #180d02;
+  --gut: clamp(22px, 5.8vw, 112px);
+  --ease-lux: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme='solar'] {
+  --accent: #f5a600;
+  --accent-rgb: 245, 166, 0;
+  --accent-secondary: #1e7bff;
+  --accent-secondary-rgb: 30, 123, 255;
+  --on-accent: #180d02;
+}
+
+[data-theme='ember'] {
+  --accent: #ff5a1f;
+  --accent-rgb: 255, 90, 31;
+  --accent-secondary: #f5a600;
+  --accent-secondary-rgb: 245, 166, 0;
+  --on-accent: #1d0c04;
+}
+
+[data-theme='cobalt'] {
+  --accent: #38a8ff;
+  --accent-rgb: 56, 168, 255;
+  --accent-secondary: #f5a600;
+  --accent-secondary-rgb: 245, 166, 0;
+  --on-accent: #041224;
+}
+
+[data-theme='mono'] {
+  --accent: #e9e4dc;
+  --accent-rgb: 233, 228, 220;
+  --accent-secondary: #8c8881;
+  --accent-secondary-rgb: 140, 136, 129;
+  --on-accent: #0d0d0f;
+}
